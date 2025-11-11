@@ -1,0 +1,103 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="grid gap-4 md:grid-cols-3">
+  <div class="md:col-span-2 card p-4">
+
+    <!-- Profile Header -->
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="font-semibold text-2xl">Hello, {{ g.user.name }}</h3>
+        <p class="small-muted">Room: {{ g.user.room_no or 'Not assigned' }}</p>
+      </div>
+      <a class="text-sm text-purple-700" href="{{ url_for('student_profile') }}">Edit Profile</a>
+    </div>
+
+    <!-- Payment & Menu Section -->
+    <div class="mt-4 grid gap-3 md:grid-cols-2">
+
+      <!-- Payment Form -->
+      <div class="p-4 rounded-xl bg-white/80">
+        <h5 class="font-semibold text-purple-700">Submit Payment</h5>
+        <form method="post" action="{{ url_for('payment_submit') }}" class="mt-2 space-y-2">
+          <input name="amount" placeholder="Amount" class="w-full p-3 rounded-lg border" required>
+          <input name="txn_id" placeholder="Transaction ID" class="w-full p-3 rounded-lg border" required>
+          <input name="payment_date" placeholder="Payment Date (YYYY-MM-DD) optional" class="w-full p-3 rounded-lg border">
+          <button class="w-full py-2 rounded-full bg-purple-700 text-white">Submit</button>
+        </form>
+      </div>
+
+      <!-- Menu Section -->
+      <div class="p-4 rounded-xl bg-white/80">
+        <h5 class="font-semibold text-purple-700">PG Menu</h5>
+        {% if menu %}
+          <div class="mt-2 space-y-2 max-h-48 overflow-auto">
+            {% for m in menu %}
+            <div class="p-2 rounded-lg bg-white/70 shadow-sm">
+              <div class="font-semibold text-sm">{{ m.date }}</div>
+              <div class="text-sm">{{ m.content }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="mt-2 small-muted">No menu updates yet</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Payment History -->
+    <div class="mt-4">
+      <h5 class="font-semibold text-purple-700">Payment History</h5>
+      <div class="mt-2 space-y-2 max-h-48 overflow-auto">
+        {% for p in payments %}
+        <div class="p-3 rounded-lg bg-white/60 flex justify-between items-center">
+          <div>₹{{ p.amount }} • {{ p.payment_date.split('T')[0] if p.payment_date else p.created_at.split('T')[0] }}</div>
+          <div><small class="px-2 py-1 rounded {{ 'bg-yellow-100' if p.status=='Pending' else ('bg-green-100' if p.status=='Approved' else 'bg-red-100') }}">{{ p.status }}</small></div>
+        </div>
+        {% else %}
+        <div class="small-muted">No payments yet</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Query Section -->
+    <div class="mt-4">
+      <h5 class="font-semibold text-purple-700">Queries (Private)</h5>
+      <form method="post" action="{{ url_for('query_submit') }}" class="mt-2 space-y-2">
+        <input name="title" class="w-full p-3 rounded-lg border" placeholder="Title" required>
+        <textarea name="message" class="w-full p-3 rounded-lg border" placeholder="Message" required></textarea>
+        <button class="w-full py-2 rounded-full btn-gradient">Post Query</button>
+      </form>
+      <div class="mt-3 space-y-2 max-h-48 overflow-auto">
+        {% for q in queries %}
+        <div class="p-3 rounded-lg bg-white/60">
+          <div class="font-semibold">{{ q.title }} • <small class="small-muted">{{ q.created_at.split('T')[0] }}</small></div>
+          <div class="text-sm">{{ q.message }}</div>
+          {% if q.admin_reply %}
+          <div class="mt-1 text-teal-700">Admin: {{ q.admin_reply }}</div>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="small-muted">No queries</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Vacancy List -->
+  <div class="card p-4">
+    <h5 class="font-semibold text-purple-700">Vacancies</h5>
+    <div class="mt-2 space-y-2">
+      {% for v in vacancies %}
+      <div class="p-3 rounded-lg bg-white/60 flex justify-between items-center">
+        <div>{{ v.title }}</div>
+        <div class="font-bold text-purple-700">{{ v.count }}</div>
+      </div>
+      {% else %}
+      <div class="small-muted">No vacancies</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

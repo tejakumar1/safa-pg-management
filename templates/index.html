@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="rounded-2xl p-8 bg-white/25 backdrop-blur-md shadow-xl glass border border-white/20 relative overflow-hidden">
+  <div class="md:flex md:items-center md:justify-between gap-10">
+    
+    <!-- Welcome Text -->
+    <div class="max-w-xl fade-in" style="animation-delay: 0s;">
+      <h1 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight leading-tight text-gray-900">
+        Welcome to
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-700 to-teal-400">
+          SAFA PG
+        </span>
+      </h1>
+      <p class="text-gray-700 text-lg max-w-md leading-relaxed">
+        Comfortable student accommodation with online management for payments, vacancies and private queries.
+      </p>
+      <div class="mt-8 flex gap-5">
+        <a href="{{ url_for('register') }}"
+          class="px-7 py-3 rounded-full bg-gradient-to-r from-purple-700 to-teal-500 text-white font-semibold shadow-lg hover:scale-105 transform transition duration-300">
+          Register
+        </a>
+        <a href="{{ url_for('login') }}"
+          class="px-7 py-3 rounded-full border-2 border-purple-700 text-purple-700 font-semibold hover:bg-purple-100 transition duration-300">
+          Login
+        </a>
+      </div>
+    </div>
+
+    <!-- Vacancy Cards -->
+    <div class="mt-8 md:mt-0 grid grid-cols-1 sm:grid-cols-2 gap-5 w-full max-w-lg">
+      {% for v in vacancies %}
+      <div class="card p-6 rounded-xl shadow-lg bg-white cursor-default hover:shadow-2xl transition-shadow ease-in-out duration-300 fade-in"
+           style="animation-delay: {{ loop.index * 0.1 }}s;">
+        <div class="font-semibold text-gray-800 mb-2 truncate">{{ v.title }}</div>
+        <div class="text-4xl font-extrabold text-purple-700">{{ v.count }}</div>
+      </div>
+      {% else %}
+      <div class="text-gray-400 italic text-center col-span-full">No vacancies available</div>
+      {% endfor %}
+    </div>
+
+  </div>
+
+  <!-- Optional: subtle floating light effect for visual interest -->
+  <div class="absolute top-0 left-0 w-64 h-64 bg-gradient-to-tr from-purple-400 to-teal-500 rounded-full mix-blend-screen opacity-20 animate-float-slow pointer-events-none"></div>
+</section>
+
+<style>
+.fade-in {
+  opacity: 0;
+  animation: fadeInUp 0.8s forwards;
+}
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+}
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+.animate-float-slow {
+  animation: floatSlow 8s ease-in-out infinite;
+}
+</style>
+{% endblock %}
